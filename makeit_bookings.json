@@ -2,9 +2,9 @@
   "bookings": [
     {
       "source": "MakeIT Yourself",
-      "service": "3D Printer",
-      "date": "2026-11-29",
-      "time": "14:00",
+      "service": "GMT +8",
+      "date": "2026-12-01",
+      "time": "10:00",
       "location": "Tampines"
     },
     {
