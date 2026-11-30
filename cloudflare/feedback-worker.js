@@ -142,8 +142,10 @@ function awayPreview() {
           } catch (error) {
             if (manualImport) throw new Error("Could not read this browser’s saved periods: " + error.message);
           }
-          const toMigrate = legacy
-            .filter(([start, end]) => !trips.some(t => t.start === start && t.end === end))
+          // Import legacy browser dates only when no shared periods exist.
+          // After a save, localStorage may still contain stale times; re-importing
+          // them could create near-duplicate shared periods.
+          const toMigrate = trips.length ? [] : legacy
             .map(([start, end]) => ({id:newId(), start, end}));
           if (toMigrate.length) {
             await sendChanges(toMigrate.map(trip => ({action:"upsert", trip})));
@@ -155,7 +157,9 @@ function awayPreview() {
           } else if (manualImport && !legacy.length) {
             result.textContent = "No older saved periods were found in this browser. Add an away period to create one.";
           } else if (manualImport && legacy.length) {
-            result.textContent = "These browser-saved periods are already in shared memory.";
+            result.textContent = trips.length
+              ? "Shared away periods already exist; browser-saved dates were left alone to avoid duplicates."
+              : "These browser-saved periods are already in shared memory.";
           } else result.textContent = "";
           render();
         }
