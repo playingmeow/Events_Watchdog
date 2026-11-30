@@ -177,24 +177,31 @@ function awayPreview() {
           list.lastElementChild?.querySelector("input")?.focus();
         });
         document.getElementById("save-trips").addEventListener("click", async () => {
-          // Read the displayed native date/time controls at submit time. Some
-          // browser pickers can commit a value without a preceding input event.
-          for (const card of list.querySelectorAll(".trip-card")) {
-            const trip = trips.find(item => item.id === card.dataset.tripId);
-            if (!trip || trip.deleted) continue;
-            const [from, until] = card.querySelectorAll('input[type="datetime-local"]');
-            if (!from || !until) continue;
-            if (trip.start !== from.value || trip.end !== until.value) {
-              trip.start = from.value;
-              trip.end = until.value;
-              trip.dirty = true;
-            }
-          }
+          // Validate the actual visible picker values, then synchronize them
+          // to the active trips by rendered row order before building the save.
+          const cards = Array.from(list.querySelectorAll(".trip-card"));
           const active = trips.filter(t => !t.deleted);
-          if (active.some(t => (t.saved && (!t.start || !t.end)) ||
-            ((t.start || t.end) && !validRange(t.start, t.end)))) {
-            result.textContent = "Each away period needs a start and a later end.";
+          if (cards.length !== active.length) {
+            result.textContent = "The away periods could not be matched. Refresh the dashboard and try again.";
             return;
+          }
+          for (let i = 0; i < cards.length; i++) {
+            const trip = active[i];
+            const fields = cards[i].querySelectorAll('input[type="datetime-local"]');
+            if (fields.length !== 2) {
+              result.textContent = "The away-period date fields could not be read. Refresh the dashboard and try again.";
+              return;
+            }
+            const start = fields[0].value;
+            const end = fields[1].value;
+            if (trip.start !== start || trip.end !== end) trip.dirty = true;
+            trip.start = start;
+            trip.end = end;
+            if ((trip.saved && (!start || !end)) ||
+              ((start || end) && !validRange(start, end))) {
+              result.textContent = "Each away period needs a start and a later end.";
+              return;
+            }
           }
           const pending = trips.filter(t => t.dirty);
           if (!pending.length) {
