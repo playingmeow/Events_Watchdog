@@ -27,32 +27,40 @@ async function github(env, method, body, sha) {
 }
 
 function awayPreview() {
-  return `<section><h2>Away-period preview</h2>
-    <p>Enter the padded start and end in Singapore time. This preview only highlights clashes.</p>
-    <label>From <input type="datetime-local" id="away-start"></label>
-    <label>Until <input type="datetime-local" id="away-end"></label>
-    <details><summary>Add a second trip</summary>
-      <label>From <input type="datetime-local" id="away-start-2"></label>
-      <label>Until <input type="datetime-local" id="away-end-2"></label>
-    </details>
-    <button type="button" id="save-trips">Save trips</button>
-    <p id="away-result" role="status"></p></section>
-    <style>.trip-clash{color:#a41123;font-weight:bold}</style>
+  return `<section id="away-periods"><h2>Away-period preview</h2>
+    <p>Enter each padded start and end in Singapore time. Saved periods are shared across devices and highlight home-only reminder clashes.</p>
+    <div id="trip-list" aria-live="polite"></div>
+    <button type="button" id="add-trip">Add away period</button>
+    <button type="button" id="save-trips">Save changes</button>
+    <p id="trip-preview" role="status"></p><p id="away-result" role="status"></p></section>
+    <style>
+      .trip-clash{color:#a41123;font-weight:bold}
+      #trip-list{display:grid;gap:10px;margin:12px 0}
+      .trip-card{border:1px solid #ddd;border-radius:8px;padding:12px;display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+      .trip-card label{display:grid;gap:4px}
+      .trip-card input{box-sizing:border-box;width:100%;min-width:0;padding:8px}
+      .trip-actions{display:flex;gap:8px}
+      @media(max-width:560px){.trip-card{grid-template-columns:1fr}.trip-actions{justify-content:flex-start}}
+    </style>
     <script>
       document.addEventListener("DOMContentLoaded", () => {
-        const start = document.getElementById("away-start");
-        const end = document.getElementById("away-end");
+        const list = document.getElementById("trip-list");
         const result = document.getElementById("away-result");
-        const inputs = [[start, end], [document.getElementById("away-start-2"), document.getElementById("away-end-2")]];
+        const preview = document.getElementById("trip-preview");
         const storageKey = "meow-away-trips";
-        const rangesFromInputs = () => inputs.map(([from, to]) => [from.value, to.value]);
-        function highlight(ranges = rangesFromInputs()) {
-          const valid = ranges.filter(([from, to]) => from && to && from < to);
-          const invalid = ranges.some(([from, to]) => from && to && from >= to);
+        const migrationKey = "meow-away-trips-migrated-v1";
+        let trips = [];
+        const newId = () => (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : "trip-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+        const validRange = (start, end) => /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(start) &&
+          /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(end) && start < end;
+        function highlight() {
+          const valid = trips.filter(t => !t.deleted && validRange(t.start, t.end));
           let count = 0;
           for (const row of document.querySelectorAll("[data-home-alert]")) {
             const alert = row.dataset.homeAlert;
-            const clash = Boolean(alert && valid.some(([from, to]) => from <= alert && alert < to));
+            const clash = Boolean(alert && valid.some(t => t.start <= alert && alert < t.end));
             const cell = row.cells[1];
             cell.classList.toggle("trip-clash", clash);
             cell.querySelector(".trip-label")?.remove();
@@ -64,38 +72,203 @@ function awayPreview() {
               count++;
             }
           }
-          result.textContent = (valid.length ? count + " home-only reminder(s) overlap. " : "") +
-            (invalid ? "Each trip must end after it starts." : "");
+          preview.textContent = valid.length ? count + " home-only reminder(s) overlap." : "";
         }
-        for (const input of inputs.flat()) input.addEventListener("input", () => highlight());
-        try {
-          const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
-          inputs.forEach(([from, to], index) => {
-            if (Array.isArray(saved[index])) {
-              [from.value, to.value] = saved[index];
-              if (index === 1 && from.value && to.value) from.closest("details").open = true;
-            }
+        function render() {
+          list.replaceChildren();
+          trips.forEach((trip, index) => {
+            if (trip.deleted) return;
+            const card = document.createElement("div");
+            card.className = "trip-card";
+            const fromLabel = document.createElement("label");
+            fromLabel.append("Away period " + (index + 1) + " — From");
+            const from = document.createElement("input");
+            from.type = "datetime-local";
+            from.value = trip.start || "";
+            from.addEventListener("input", () => { trip.start = from.value; trip.dirty = true; highlight(); });
+            fromLabel.append(from);
+            const untilLabel = document.createElement("label");
+            untilLabel.append("Until");
+            const until = document.createElement("input");
+            until.type = "datetime-local";
+            until.value = trip.end || "";
+            until.addEventListener("input", () => { trip.end = until.value; trip.dirty = true; highlight(); });
+            untilLabel.append(until);
+            const actions = document.createElement("div");
+            actions.className = "trip-actions";
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.textContent = "Remove";
+            remove.addEventListener("click", () => {
+              if (trip.saved) trip.deleted = true;
+              else trips = trips.filter(item => item !== trip);
+              trip.dirty = true;
+              render();
+              highlight();
+            });
+            actions.append(remove);
+            card.append(fromLabel, untilLabel, actions);
+            list.append(card);
           });
-        } catch {
-          // The preview remains usable when browser storage is unavailable.
+          highlight();
         }
-        highlight();
-        document.getElementById("save-trips").addEventListener("click", () => {
-          const ranges = rangesFromInputs();
-          if (ranges.some(([from, to]) => (from || to) && (!from || !to || from >= to))) {
-            result.textContent = "Enter a start and a later end for each trip you want to save.";
+        async function sendChanges(changes) {
+          const response = await fetch("/travel-periods", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({changes})
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.error || "The shared trip record could not be saved.");
+          return data;
+        }
+        async function loadTrips() {
+          const response = await fetch("/travel-periods", { cache: "no-store" });
+          if (!response.ok) throw new Error("The shared trip record could not be loaded.");
+          const data = await response.json();
+          trips = (data.trips || []).map(t => ({id:t.id, start:t.start, end:t.end, saved:true, dirty:false}));
+          let migrated = false;
+          try {
+            if (!localStorage.getItem(migrationKey)) {
+              const old = JSON.parse(localStorage.getItem(storageKey) || "[]");
+              const legacy = Array.isArray(old) ? old.filter(r => Array.isArray(r) && validRange(r[0], r[1])) : [];
+              const toMigrate = [];
+              for (const [start, end] of legacy) {
+                if (trips.some(t => t.start === start && t.end === end)) continue;
+                const trip = {id:newId(), start, end};
+                toMigrate.push(trip);
+              }
+              if (toMigrate.length) {
+                await sendChanges(toMigrate.map(trip => ({action:"upsert", trip})));
+                trips.push(...toMigrate.map(trip => ({...trip, saved:true, dirty:false})));
+                migrated = true;
+              }
+              localStorage.setItem(migrationKey, "1");
+            }
+          } catch (error) {
+            if (error && error.message && error.message.includes("shared trip record")) throw error;
+          }
+          render();
+          result.textContent = migrated ? "Your existing browser-saved periods are now in shared memory." : "";
+        }
+        document.getElementById("add-trip").addEventListener("click", () => {
+          trips.push({id:newId(), start:"", end:"", saved:false, dirty:true});
+          render();
+          list.lastElementChild?.querySelector("input")?.focus();
+        });
+        document.getElementById("save-trips").addEventListener("click", async () => {
+          const active = trips.filter(t => !t.deleted);
+          if (active.some(t => (t.saved && (!t.start || !t.end)) ||
+            ((t.start || t.end) && !validRange(t.start, t.end)))) {
+            result.textContent = "Each away period needs a start and a later end.";
             return;
           }
-          try {
-            localStorage.setItem(storageKey, JSON.stringify(ranges));
-            highlight();
-            result.textContent += " Trips saved in this browser.";
-          } catch {
-            result.textContent = "This browser could not save the trip dates.";
+          const pending = trips.filter(t => t.dirty);
+          if (!pending.length) {
+            result.textContent = "No changes to save.";
+            return;
           }
+          const changes = pending
+            .filter(t => t.deleted || t.start || t.end)
+            .map(t => t.deleted
+              ? {action:"delete", id:t.id}
+              : {action:"upsert", trip:{id:t.id, start:t.start, end:t.end}});
+          if (!changes.length) {
+            trips = trips.filter(t => t.saved || t.start || t.end);
+            render();
+            result.textContent = "Enter dates for an away period before saving.";
+            return;
+          }
+          const button = document.getElementById("save-trips");
+          button.disabled = true;
+          try {
+            await sendChanges(changes);
+            await loadTrips();
+            result.textContent = "Changes saved and available on your other devices.";
+          } catch (error) {
+            result.textContent = error.message + " Any earlier changes in this save are already stored.";
+          } finally {
+            button.disabled = false;
+            render();
+          }
+        });
+        loadTrips().catch(error => {
+          result.textContent = error.message + " You can retry by refreshing the dashboard.";
         });
       });
     </script>`;
+}
+
+async function travelPeriods(request, env) {
+  const api = "https://api.github.com/repos/" + REPO + "/contents/travel_periods.json";
+  const headers = { authorization: "Bearer " + env.GITHUB_TOKEN, accept: "application/vnd.github+json",
+    "user-agent": "Events-Watchdog-Travel-Periods", "x-github-api-version": "2022-11-28" };
+  const json = (body, status = 200) => new Response(JSON.stringify(body), {
+    status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store",
+      "x-content-type-options": "nosniff", "referrer-policy": "no-referrer" }
+  });
+  async function load() {
+    const res = await fetch(api, {headers});
+    if (res.status === 404) return {sha:null, trips:[]};
+    if (!res.ok) throw new Error("Travel-period read failed: " + res.status);
+    const file = await res.json();
+    const data = JSON.parse(new TextDecoder().decode(decodeBase64(file.content)));
+    return {sha:file.sha, trips:Array.isArray(data.trips) ? data.trips : []};
+  }
+  if (request.method === "GET") {
+    try { return json({trips:(await load()).trips}); }
+    catch { return json({error:"Could not load the shared trip record."}, 503); }
+  }
+  if (request.method !== "POST") return json({error:"Method not allowed."}, 405);
+  let input;
+  try {
+    const raw = await request.text();
+    if (raw.length > 1000000) return json({error:"The trip update is too large."}, 413);
+    input = JSON.parse(raw);
+  } catch { return json({error:"Invalid JSON request."}, 400); }
+  const validId = id => typeof id === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(id);
+  const validDate = value => typeof value === "string" &&
+    /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(value) && !Number.isNaN(Date.parse(value));
+  if (!Array.isArray(input.changes) || !input.changes.length) return json({error:"No trip changes supplied."}, 400);
+  for (const change of input.changes) {
+    if (!change || typeof change !== "object") return json({error:"Invalid trip change."}, 400);
+    if (change.action === "upsert") {
+      const t = change.trip;
+      if (!t || !validId(t.id) || !validDate(t.start) || !validDate(t.end) || t.start >= t.end)
+        return json({error:"Enter a valid start and a later end for each away period."}, 400);
+    } else if (change.action === "delete") {
+      if (!validId(change.id)) return json({error:"Invalid away-period ID."}, 400);
+    } else return json({error:"Unsupported trip update."}, 400);
+  }
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      const current = await load();
+      const trips = current.trips.filter(t => t && validId(t.id));
+      for (const change of input.changes) {
+        if (change.action === "upsert") {
+          const trip = {id:change.trip.id, start:change.trip.start, end:change.trip.end};
+          const index = trips.findIndex(t => t.id === trip.id);
+          if (index >= 0) trips[index] = trip;
+          else trips.push(trip);
+        } else {
+          const index = trips.findIndex(t => t.id === change.id);
+          if (index >= 0) trips.splice(index, 1);
+        }
+      }
+      const payload = {message:"chore: update saved away periods",
+        content:encodeBase64(encoder.encode(JSON.stringify({trips}, null, 2) + "\n"))};
+      if (current.sha) payload.sha = current.sha;
+      const saved = await fetch(api, {method:"PUT", headers:{...headers, "content-type":"application/json"},
+        body:JSON.stringify(payload)});
+      if (saved.ok) return json({ok:true});
+      if (saved.status === 409 || saved.status === 422) continue;
+      throw new Error("Travel-period update failed: " + saved.status);
+    } catch (error) {
+      if (attempt === 4 || !String(error).includes("409") && !String(error).includes("422"))
+        return json({error:"Could not save the shared trip record. Please try again."}, 503);
+    }
+  }
+  return json({error:"The shared trip record changed repeatedly. Please try again."}, 409);
 }
 
 async function dashboard(env) {
@@ -213,6 +386,7 @@ export default {
     if (!env.GITHUB_TOKEN) return response("Not configured", 503, "text/plain");
     const url = new URL(request.url);
     if (url.pathname === "/dashboard" && request.method === "GET") return dashboard(env);
+    if (url.pathname === "/travel-periods") return travelPeriods(request, env);
     if (url.pathname === "/maintenance/done") return maintenanceDone(request, env, url);
     if (url.pathname !== "/dismiss") return response("Not found", 404, "text/plain");
     const watch = url.searchParams.get("watch") || "";
@@ -250,3 +424,4 @@ export default {
 };
 
 // Production deploys from main through Cloudflare Workers Builds.
+
