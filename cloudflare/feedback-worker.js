@@ -55,8 +55,8 @@ function awayPreview() {
         const newId = () => (window.crypto && crypto.randomUUID)
           ? crypto.randomUUID()
           : "trip-" + Date.now() + "-" + Math.random().toString(36).slice(2);
-        const validRange = (start, end) => /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(start) &&
-          /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(end) && start < end;
+        const validRange = (start, end) => /^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d$/.test(start) &&
+          /^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d$/.test(end) && start < end;
         function highlight() {
           const valid = trips.filter(t => !t.deleted && validRange(t.start, t.end));
           let count = 0;
