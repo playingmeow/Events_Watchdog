@@ -299,7 +299,7 @@
       "initial_due": "2026-11-13",
       "expires_after": "2026-11-30",
       "nag_daily": true,
-      "enabled": true,
+      "enabled": false,
       "note": "Tap Done after redeeming to stop daily reminders.",
       "history": [
         {
@@ -316,7 +316,7 @@
       "kind": "one_off",
       "initial_due": "2026-12-01",
       "expires_after": "2026-12-01",
-      "enabled": true,
+      "enabled": false,
       "message": "The Shopee Soup Spoon pumpkin set voucher on the A30 phone expired on 30 November."
     },
     {
