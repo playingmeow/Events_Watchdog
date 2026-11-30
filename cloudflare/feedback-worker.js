@@ -30,6 +30,8 @@ function awayPreview() {
   return `<section id="away-periods"><h2>Away-period preview</h2>
     <p>Enter each padded start and end in Singapore time. Saved periods are shared across devices and highlight home-only reminder clashes.</p>
     <div id="trip-list" aria-live="polite"></div>
+    <p id="trip-empty" role="status" hidden>No shared away periods are saved yet. If you saved one in this browser before the update, use “Import saved periods from this browser”.</p>
+    <button type="button" id="import-trips">Import saved periods from this browser</button>
     <button type="button" id="add-trip">Add away period</button>
     <button type="button" id="save-trips">Save changes</button>
     <p id="trip-preview" role="status"></p><p id="away-result" role="status"></p></section>
@@ -45,10 +47,10 @@ function awayPreview() {
     <script>
       document.addEventListener("DOMContentLoaded", () => {
         const list = document.getElementById("trip-list");
+        const empty = document.getElementById("trip-empty");
         const result = document.getElementById("away-result");
         const preview = document.getElementById("trip-preview");
         const storageKey = "meow-away-trips";
-        const migrationKey = "meow-away-trips-migrated-v1";
         let trips = [];
         const newId = () => (window.crypto && crypto.randomUUID)
           ? crypto.randomUUID()
@@ -110,6 +112,7 @@ function awayPreview() {
             card.append(fromLabel, untilLabel, actions);
             list.append(card);
           });
+          empty.hidden = trips.every(t => t.deleted);
           highlight();
         }
         async function sendChanges(changes) {
@@ -122,35 +125,47 @@ function awayPreview() {
           if (!response.ok) throw new Error(data.error || "The shared trip record could not be saved.");
           return data;
         }
-        async function loadTrips() {
+        async function loadTrips(manualImport = false) {
           const response = await fetch("/travel-periods", { cache: "no-store" });
           if (!response.ok) throw new Error("The shared trip record could not be loaded.");
           const data = await response.json();
           trips = (data.trips || []).map(t => ({id:t.id, start:t.start, end:t.end, saved:true, dirty:false}));
-          let migrated = false;
+          let legacy = [];
           try {
-            if (!localStorage.getItem(migrationKey)) {
-              const old = JSON.parse(localStorage.getItem(storageKey) || "[]");
-              const legacy = Array.isArray(old) ? old.filter(r => Array.isArray(r) && validRange(r[0], r[1])) : [];
-              const toMigrate = [];
-              for (const [start, end] of legacy) {
-                if (trips.some(t => t.start === start && t.end === end)) continue;
-                const trip = {id:newId(), start, end};
-                toMigrate.push(trip);
-              }
-              if (toMigrate.length) {
-                await sendChanges(toMigrate.map(trip => ({action:"upsert", trip})));
-                trips.push(...toMigrate.map(trip => ({...trip, saved:true, dirty:false})));
-                migrated = true;
-              }
-              localStorage.setItem(migrationKey, "1");
-            }
+            const old = JSON.parse(localStorage.getItem(storageKey) || "[]");
+            legacy = Array.isArray(old) ? old.filter(r => Array.isArray(r) && validRange(r[0], r[1])) : [];
           } catch (error) {
-            if (error && error.message && error.message.includes("shared trip record")) throw error;
+            if (manualImport) throw new Error("Could not read this browser’s saved periods: " + error.message);
           }
+          const toMigrate = legacy
+            .filter(([start, end]) => !trips.some(t => t.start === start && t.end === end))
+            .map(([start, end]) => ({id:newId(), start, end}));
+          if (toMigrate.length) {
+            await sendChanges(toMigrate.map(trip => ({action:"upsert", trip})));
+            const refreshed = await fetch("/travel-periods", {cache:"no-store"});
+            if (!refreshed.ok) throw new Error("The periods were sent, but the shared record could not be reloaded. Refresh the dashboard.");
+            const saved = await refreshed.json();
+            trips = (saved.trips || []).map(t => ({id:t.id, start:t.start, end:t.end, saved:true, dirty:false}));
+            result.textContent = "Imported " + toMigrate.length + " saved period(s) from this browser.";
+          } else if (manualImport && !legacy.length) {
+            result.textContent = "No older saved periods were found in this browser. Add an away period to create one.";
+          } else if (manualImport && legacy.length) {
+            result.textContent = "These browser-saved periods are already in shared memory.";
+          } else result.textContent = "";
           render();
-          result.textContent = migrated ? "Your existing browser-saved periods are now in shared memory." : "";
         }
+        document.getElementById("import-trips").addEventListener("click", async event => {
+          const button = event.currentTarget;
+          button.disabled = true;
+          result.textContent = "Checking this browser for saved periods…";
+          try {
+            await loadTrips(true);
+          } catch (error) {
+            result.textContent = error.message;
+          } finally {
+            button.disabled = false;
+          }
+        });
         document.getElementById("add-trip").addEventListener("click", () => {
           trips.push({id:newId(), start:"", end:"", saved:false, dirty:true});
           render();
@@ -424,4 +439,5 @@ export default {
 };
 
 // Production deploys from main through Cloudflare Workers Builds.
+
 
