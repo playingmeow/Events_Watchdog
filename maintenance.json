@@ -21,8 +21,8 @@
       "id": "dust-bag",
       "name": "Inspect self-empty station dust bag",
       "interval_days": 60,
-      "initial_due": "2026-12-23",
-      "note": "Next inspection moved forward before travel. Previous schedule anchor was 2026-10-31.",
+      "initial_due": "2027-02-02",
+      "note": "Bag replaced on 2026-11-30. Next inspection set for 2027-02-02 before Chinese New Year.",
       "nag_daily": true
     },
     {
