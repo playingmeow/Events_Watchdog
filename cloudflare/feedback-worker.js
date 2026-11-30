@@ -112,7 +112,7 @@ function awayPreview() {
             card.append(fromLabel, untilLabel, actions);
             list.append(card);
           });
-          empty.hidden = trips.every(t => t.deleted);
+          empty.hidden = trips.some(t => !t.deleted);
           highlight();
         }
         async function sendChanges(changes) {
