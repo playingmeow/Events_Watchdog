@@ -82,19 +82,24 @@ function awayPreview() {
             if (trip.deleted) return;
             const card = document.createElement("div");
             card.className = "trip-card";
+            card.dataset.tripId = trip.id;
             const fromLabel = document.createElement("label");
             fromLabel.append("Away period " + (index + 1) + " — From");
             const from = document.createElement("input");
             from.type = "datetime-local";
             from.value = trip.start || "";
-            from.addEventListener("input", () => { trip.start = from.value; trip.dirty = true; highlight(); });
+            const updateStart = () => { trip.start = from.value; trip.dirty = true; highlight(); };
+            from.addEventListener("input", updateStart);
+            from.addEventListener("change", updateStart);
             fromLabel.append(from);
             const untilLabel = document.createElement("label");
             untilLabel.append("Until");
             const until = document.createElement("input");
             until.type = "datetime-local";
             until.value = trip.end || "";
-            until.addEventListener("input", () => { trip.end = until.value; trip.dirty = true; highlight(); });
+            const updateEnd = () => { trip.end = until.value; trip.dirty = true; highlight(); };
+            until.addEventListener("input", updateEnd);
+            until.addEventListener("change", updateEnd);
             untilLabel.append(until);
             const actions = document.createElement("div");
             actions.className = "trip-actions";
@@ -172,6 +177,19 @@ function awayPreview() {
           list.lastElementChild?.querySelector("input")?.focus();
         });
         document.getElementById("save-trips").addEventListener("click", async () => {
+          // Read the displayed native date/time controls at submit time. Some
+          // browser pickers can commit a value without a preceding input event.
+          for (const card of list.querySelectorAll(".trip-card")) {
+            const trip = trips.find(item => item.id === card.dataset.tripId);
+            if (!trip || trip.deleted) continue;
+            const [from, until] = card.querySelectorAll('input[type="datetime-local"]');
+            if (!from || !until) continue;
+            if (trip.start !== from.value || trip.end !== until.value) {
+              trip.start = from.value;
+              trip.end = until.value;
+              trip.dirty = true;
+            }
+          }
           const active = trips.filter(t => !t.deleted);
           if (active.some(t => (t.saved && (!t.start || !t.end)) ||
             ((t.start || t.end) && !validRange(t.start, t.end)))) {
