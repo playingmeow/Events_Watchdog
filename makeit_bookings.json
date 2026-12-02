@@ -20,6 +20,13 @@
       "date": "2026-12-02",
       "time": "17:30",
       "location": "TRL - 3D Printing"
+    },
+    {
+      "source": "SimplyBook",
+      "service": "Laser",
+      "date": "2026-12-09",
+      "time": "15:00",
+      "location": "TRL - Laser"
     }
   ]
 }
