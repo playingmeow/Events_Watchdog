@@ -1,30 +1,23 @@
 {
   "bookings": [
     {
-      "source": "MakeIT Yourself",
-      "service": "3D Printer",
-      "date": "2026-12-02",
-      "time": "12:00",
-      "location": "Tampines"
-    },
-    {
-      "source": "MakeIT Yourself",
-      "service": "GMT +8",
-      "date": "2026-12-02",
-      "time": "14:00",
-      "location": "Tampines"
-    },
-    {
       "source": "SimplyBook",
-      "service": "3D Printing",
-      "date": "2026-12-02",
-      "time": "17:30",
-      "location": "TRL - 3D Printing"
+      "service": "Laser",
+      "date": "2026-12-09",
+      "time": "15:00",
+      "location": "TRL - Laser"
     },
     {
       "source": "SimplyBook",
       "service": "Laser",
-      "date": "2026-12-09",
+      "date": "2026-12-10",
+      "time": "17:30",
+      "location": "TRL - Laser"
+    },
+    {
+      "source": "SimplyBook",
+      "service": "Laser",
+      "date": "2026-12-11",
       "time": "15:00",
       "location": "TRL - Laser"
     }
