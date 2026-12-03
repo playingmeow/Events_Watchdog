@@ -58,7 +58,10 @@
     "bigme-b751cs-1111",
     "mr-bean-voucher-pack"
   ],
-  "maintenance_evening_sent": {},
+  "maintenance_evening_sent": {
+    "honey-antiflea": "2026-12-03",
+    "princess-antiflea": "2026-12-03"
+  },
   "maintenance_notified": {
     "change-toothbrush": "initial",
     "chatgpt-thread-handover": "2026-11-23",
