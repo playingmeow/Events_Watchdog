@@ -217,7 +217,7 @@
       "name": "Honey — anti-flea application",
       "kind": "interval",
       "interval_days": 30,
-      "last_done": "2026-11-03",
+      "last_done": "2026-12-06",
       "initial_due": "2026-11-03",
       "nag_daily": true,
       "enabled": true,
@@ -227,6 +227,11 @@
           "done": "2026-11-03",
           "due": "2026-11-03",
           "days_late": 0
+        },
+        {
+          "done": "2026-12-06",
+          "due": "2026-12-03",
+          "days_late": 3
         }
       ]
     },
