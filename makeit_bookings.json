@@ -8,6 +8,20 @@
       "location": "TRL - Laser"
     },
     {
+      "source": "MakeIT Yourself",
+      "service": "GMT +8",
+      "date": "2026-12-10",
+      "time": "10:00",
+      "location": "Tampines"
+    },
+    {
+      "source": "MakeIT Yourself",
+      "service": "GMT +8",
+      "date": "2026-12-10",
+      "time": "12:00",
+      "location": "Tampines"
+    },
+    {
       "source": "SimplyBook",
       "service": "Laser",
       "date": "2026-12-10",
