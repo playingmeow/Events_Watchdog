@@ -2,13 +2,6 @@
   "bookings": [
     {
       "source": "SimplyBook",
-      "service": "Laser",
-      "date": "2026-12-11",
-      "time": "15:00",
-      "location": "TRL - Laser"
-    },
-    {
-      "source": "SimplyBook",
       "service": "3D Printing",
       "date": "2026-12-17",
       "time": "12:00",
