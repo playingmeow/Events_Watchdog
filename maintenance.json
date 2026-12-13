@@ -321,10 +321,19 @@
       "kind": "monthly_day",
       "day_of_month": 20,
       "initial_due": "2026-11-20",
-      "completed_cycles": [],
+      "completed_cycles": [
+        "2026-11-20"
+      ],
       "nag_daily": true,
       "enabled": true,
-      "note": "Check all credit card statements, amounts due and payment deadlines. Pay or schedule payments as needed. Tap Done to stop daily nags until next month's 20th."
+      "note": "Check all credit card statements, amounts due and payment deadlines. Pay or schedule payments as needed. Tap Done to stop daily nags until next month's 20th.",
+      "history": [
+        {
+          "done": "2026-12-13",
+          "due": "2026-11-20",
+          "days_late": 23
+        }
+      ]
     },
     {
       "id": "town-council-axs-5",
