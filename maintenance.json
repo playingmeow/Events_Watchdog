@@ -301,10 +301,19 @@
       "kind": "monthly_day",
       "day_of_month": 5,
       "initial_due": "2026-12-05",
-      "completed_cycles": [],
+      "completed_cycles": [
+        "2026-12-05"
+      ],
       "nag_daily": true,
       "enabled": true,
-      "note": "Check all credit card statements, amounts due and payment deadlines. Pay or schedule payments as needed. Tap Done to stop daily nags until next month's 5th."
+      "note": "Check all credit card statements, amounts due and payment deadlines. Pay or schedule payments as needed. Tap Done to stop daily nags until next month's 5th.",
+      "history": [
+        {
+          "done": "2026-12-13",
+          "due": "2026-12-05",
+          "days_late": 8
+        }
+      ]
     },
     {
       "id": "credit-card-check-20",
