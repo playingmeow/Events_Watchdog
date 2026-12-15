@@ -6,6 +6,20 @@
       "date": "2026-12-17",
       "time": "12:00",
       "location": "TRL - 3D Printing"
+    },
+    {
+      "source": "MakeIT Yourself",
+      "service": "GMT +8",
+      "date": "2026-12-17",
+      "time": "12:00",
+      "location": "Tampines"
+    },
+    {
+      "source": "MakeIT Yourself",
+      "service": "GMT +8",
+      "date": "2026-12-17",
+      "time": "14:00",
+      "location": "Tampines"
     }
   ]
 }
