@@ -375,6 +375,17 @@
           "days_late": 1
         }
       ]
+    },
+    {
+      "id": "backup-phone-photos",
+      "name": "Back up phone photos to external storage",
+      "kind": "monthly_day",
+      "day_of_month": 11,
+      "initial_due": "2027-01-11",
+      "completed_cycles": [],
+      "nag_daily": true,
+      "enabled": true,
+      "note": "Back up phone photos to external storage. Tap Done after completing and verifying the backup; daily reminders stop until the next month's 11th."
     }
   ]
 }
