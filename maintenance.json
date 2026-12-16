@@ -386,6 +386,26 @@
       "nag_daily": true,
       "enabled": true,
       "note": "Back up phone photos to external storage. Tap Done after completing and verifying the backup; daily reminders stop until the next month's 11th."
+    },
+    {
+      "id": "check-php-cash-dec2026",
+      "name": "Check existing Philippine pesos on hand",
+      "kind": "interval",
+      "interval_days": 36500,
+      "initial_due": "2026-12-18",
+      "nag_daily": true,
+      "enabled": true,
+      "note": "One-off pre-trip reminder: check how much Philippine peso cash is already on hand before changing money. Tap Done after checking."
+    },
+    {
+      "id": "change-php-dec2026",
+      "name": "Change Philippine pesos for upcoming trip",
+      "kind": "interval",
+      "interval_days": 36500,
+      "initial_due": "2026-12-23",
+      "nag_daily": true,
+      "enabled": true,
+      "note": "One-off pre-trip reminder: exchange money for Philippine pesos, taking existing cash on hand into account. Tap Done after changing money."
     }
   ]
 }
