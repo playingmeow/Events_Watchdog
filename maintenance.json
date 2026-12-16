@@ -343,10 +343,19 @@
       "kind": "monthly_day",
       "day_of_month": 5,
       "initial_due": "2026-12-05",
-      "completed_cycles": [],
+      "completed_cycles": [
+        "2026-12-05"
+      ],
       "nag_daily": true,
       "enabled": true,
-      "note": "Pay monthly town council service and conservancy charges via AXS. Confirm payment is successful, then tap Done to stop daily nags until next month's 5th."
+      "note": "Pay monthly town council service and conservancy charges via AXS. Confirm payment is successful, then tap Done to stop daily nags until next month's 5th.",
+      "history": [
+        {
+          "done": "2026-12-16",
+          "due": "2026-12-05",
+          "days_late": 11
+        }
+      ]
     },
     {
       "id": "change-toothbrush",
