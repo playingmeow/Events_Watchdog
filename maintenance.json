@@ -389,23 +389,23 @@
     },
     {
       "id": "check-php-cash-dec2026",
-      "name": "Check existing Philippine pesos on hand",
+      "name": "Check existing Philippine pesos and US dollars on hand",
       "kind": "interval",
       "interval_days": 36500,
       "initial_due": "2026-12-18",
       "nag_daily": true,
       "enabled": true,
-      "note": "One-off pre-trip reminder: check how much Philippine peso cash is already on hand before changing money. Tap Done after checking."
+      "note": "One-off pre-trip reminder: check how much Philippine peso and US dollar cash is already on hand before changing money. US dollars are for liveaboard crew tips. Tap Done after checking."
     },
     {
       "id": "change-php-dec2026",
-      "name": "Change Philippine pesos for upcoming trip",
+      "name": "Change Philippine pesos and US dollars for upcoming trip",
       "kind": "interval",
       "interval_days": 36500,
       "initial_due": "2026-12-23",
       "nag_daily": true,
       "enabled": true,
-      "note": "One-off pre-trip reminder: exchange money for Philippine pesos, taking existing cash on hand into account. Tap Done after changing money."
+      "note": "One-off pre-trip reminder: exchange money for Philippine pesos and US dollars for liveaboard crew tips, taking existing cash on hand into account. Tap Done after changing money."
     }
   ]
 }
