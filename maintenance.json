@@ -406,6 +406,16 @@
       "nag_daily": true,
       "enabled": true,
       "note": "One-off pre-trip reminder: exchange money for Philippine pesos and US dollars for liveaboard crew tips, taking existing cash on hand into account. Tap Done after changing money."
+    },
+    {
+      "id": "replace-thermal-bottle-jan2027",
+      "name": "Replace hot thermal bottle",
+      "kind": "interval",
+      "interval_days": 36500,
+      "initial_due": "2027-01-06",
+      "nag_daily": true,
+      "enabled": true,
+      "note": "One-off reminder. Tap Done after replacing the hot thermal bottle."
     }
   ]
 }
