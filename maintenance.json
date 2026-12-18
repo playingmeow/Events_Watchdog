@@ -406,7 +406,15 @@
       "initial_due": "2026-12-18",
       "nag_daily": true,
       "enabled": true,
-      "note": "One-off pre-trip reminder: check how much Philippine peso and US dollar cash is already on hand before changing money. US dollars are for liveaboard crew tips. Tap Done after checking."
+      "note": "One-off pre-trip reminder: check how much Philippine peso and US dollar cash is already on hand before changing money. US dollars are for liveaboard crew tips. Tap Done after checking.",
+      "history": [
+        {
+          "done": "2026-12-18",
+          "due": "2026-12-18",
+          "days_late": 0
+        }
+      ],
+      "last_done": "2026-12-18"
     },
     {
       "id": "change-php-dec2026",
