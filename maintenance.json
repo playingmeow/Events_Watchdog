@@ -439,7 +439,15 @@
       "initial_due": "2026-12-23",
       "nag_daily": true,
       "enabled": true,
-      "note": "One-off pre-trip reminder: exchange money for Philippine pesos and US dollars for liveaboard crew tips, taking existing cash on hand into account. Tap Done after changing money."
+      "note": "One-off pre-trip reminder: exchange money for Philippine pesos and US dollars for liveaboard crew tips, taking existing cash on hand into account. Tap Done after changing money.",
+      "history": [
+        {
+          "done": "2026-12-23",
+          "due": "2026-12-23",
+          "days_late": 0
+        }
+      ],
+      "last_done": "2026-12-23"
     },
     {
       "id": "replace-thermal-bottle-jan2027",
