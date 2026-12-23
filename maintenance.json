@@ -338,7 +338,8 @@
       "day_of_month": 20,
       "initial_due": "2026-11-20",
       "completed_cycles": [
-        "2026-11-20"
+        "2026-11-20",
+        "2026-12-20"
       ],
       "nag_daily": true,
       "enabled": true,
@@ -348,6 +349,11 @@
           "done": "2026-12-13",
           "due": "2026-11-20",
           "days_late": 23
+        },
+        {
+          "done": "2026-12-23",
+          "due": "2026-12-20",
+          "days_late": 3
         }
       ]
     },
