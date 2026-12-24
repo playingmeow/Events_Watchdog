@@ -92,13 +92,18 @@
       "id": "roller",
       "name": "Inspect main roller and side brushes for wear",
       "interval_days": 30,
-      "last_done": "2026-11-24",
+      "last_done": "2026-12-24",
       "nag_daily": true,
       "history": [
         {
           "done": "2026-11-24",
           "due": "2026-11-23",
           "days_late": 1
+        },
+        {
+          "done": "2026-12-24",
+          "due": "2026-12-24",
+          "days_late": 0
         }
       ]
     },
