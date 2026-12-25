@@ -48,7 +48,7 @@
       "id": "main-brush-clean",
       "name": "Clean main roller brush",
       "interval_days": 7,
-      "last_done": "2026-12-18",
+      "last_done": "2026-12-25",
       "nag_daily": true,
       "history": [
         {
@@ -85,6 +85,11 @@
           "done": "2026-12-18",
           "due": "2026-12-16",
           "days_late": 2
+        },
+        {
+          "done": "2026-12-25",
+          "due": "2026-12-25",
+          "days_late": 0
         }
       ]
     },
